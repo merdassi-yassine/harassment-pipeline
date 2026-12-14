@@ -8,10 +8,9 @@ Dataset : [Cyberbullying Classification](https://www.kaggle.com/datasets/andrewm
 
 ```
 ├── data/                  # placer cyberbullying_tweets.csv ici
-├── dags/dag.py            # DAG Airflow
 ├── data_processing.py     # nettoyage + insertion MongoDB
 ├── main.py                # API FastAPI
-├── docker-compose.yaml    # Airflow
+├── dag.py                 # DAG Airflow
 └── requirements.txt
 ```
 
@@ -81,7 +80,25 @@ Exemple de réponse `/stats` :
 
 ## 3. Airflow
 
-Le fichier `docker-compose.yaml` est la version officielle d'Airflow avec trois ajouts : `pymongo`, les variables `MONGO_URI` / `CSV_PATH` et le montage du projet dans `/opt/airflow/project`.
+Airflow est lancé avec Docker, à partir du `docker-compose.yaml` officiel placé à la racine du projet :
+
+```bash
+curl -LfO https://airflow.apache.org/docs/apache-airflow/stable/docker-compose.yaml
+```
+
+Dans la section `x-airflow-common` du fichier, ajouter :
+
+```yaml
+  environment:
+    _PIP_ADDITIONAL_REQUIREMENTS: pymongo
+    MONGO_URI: mongodb://host.docker.internal:27017
+    CSV_PATH: /opt/airflow/project/data/cyberbullying_tweets.csv
+  volumes:
+    - ./dag.py:/opt/airflow/dags/dag.py
+    - .:/opt/airflow/project
+```
+
+Puis :
 
 ```bash
 echo AIRFLOW_UID=50000 > .env
