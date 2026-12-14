@@ -1,6 +1,6 @@
 import os
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Query
 from pymongo import MongoClient
 
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017")
@@ -16,7 +16,7 @@ def home():
 
 
 @app.get("/tweets")
-def get_tweets(skip: int = 0, limit: int = 10):
+def get_tweets(skip: int = Query(0, ge=0), limit: int = Query(10, ge=1, le=100)):
     return list(collection.find({}, {"_id": 0}).skip(skip).limit(limit))
 
 
