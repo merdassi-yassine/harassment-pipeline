@@ -1,0 +1,4 @@
+pandas==2.3.3
+pymongo==4.20.3
+fastapi==0.168.0
+uvicorn==0.56.0
